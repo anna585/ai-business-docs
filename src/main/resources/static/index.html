@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Business Docs</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5fa;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #172554, #4338ca);
+            color: white;
+            padding: 30px 36px;
+        }
+
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 6px 22px #0f172a0a;
+            min-width: 0;
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+            color: #172554;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            margin: 8px 0 14px;
+            background: white;
+            font: inherit;
+        }
+
+        .document {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .document strong {
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-top: 9px;
+            background: #e2e8f0;
+        }
+
+        .ready {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .processing {
+            color: #92400e;
+            background: #fef3c7;
+        }
+
+        .failed {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .delete-button {
+            background: #fff1f2;
+            color: #be123c;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .delete-button:hover {
+            background: #ffe4e6;
+        }
+
+        #chat {
+            min-height: 320px;
+            max-height: 550px;
+            overflow-y: auto;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .user {
+            background: #dbeafe;
+            margin-left: 30px;
+        }
+
+        .assistant {
+            background: #e8eafc;
+            margin-right: 20px;
+        }
+
+        .sources {
+            font-size: 12px;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 9px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            font-size: 14px;
+            color: #475569;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 750px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Business Docs</h1>
+    <p>Ask questions about your business documents</p>
+</header>
+
+<main>
+    <section>
+        <h2>Documents</h2>
+
+        <form id="uploadForm">
+            <input type="file" id="pdfFile" accept=".pdf,application/pdf" required>
+            <button type="submit" id="uploadButton">Upload PDF</button>
+        </form>
+
+        <div id="uploadNotice" class="notice"></div>
+
+        <h2 style="margin-top: 26px">Document Library</h2>
+
+        <div id="documentList">Loading documents...</div>
+    </section>
+
+    <section>
+        <h2>Document Chat</h2>
+
+        <label for="documentSelect">Select a document</label>
+
+        <select id="documentSelect">
+            <option value="">Select a READY document</option>
+        </select>
+
+        <div id="chat">
+            <div class="message assistant">
+                Welcome! Select a document and ask a question.
+            </div>
+        </div>
+
+        <form id="questionForm">
+            <input
+                    id="question"
+                    placeholder="Ask a question about your document..."
+                    required
+            >
+
+            <button type="submit" id="askButton">Ask AI</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    const documentList = document.getElementById("documentList");
+    const documentSelect = document.getElementById("documentSelect");
+    const chat = document.getElementById("chat");
+    const uploadNotice = document.getElementById("uploadNotice");
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || `HTTP ${response.status}`);
+        }
+
+        return data;
+    }
+
+    async function loadDocuments() {
+        try {
+            const documents = await apiRequest("/api/documents");
+            const selectedId = documentSelect.value;
+
+            documentList.replaceChildren();
+            documentSelect.replaceChildren(
+                new Option("Select a READY document", "")
+            );
+
+            if (documents.length === 0) {
+                documentList.textContent = "No documents uploaded yet.";
+            }
+
+            for (const doc of documents) {
+                const item = document.createElement("div");
+                item.className = "document";
+
+                const name = document.createElement("strong");
+                name.textContent = doc.fileName;
+
+                const badge = document.createElement("div");
+                badge.className = "badge";
+                badge.textContent = doc.status;
+
+                if (doc.status === "READY") {
+                    badge.classList.add("ready");
+
+                    documentSelect.add(
+                        new Option(doc.fileName, String(doc.documentId))
+                    );
+                }
+
+                if (doc.status === "PROCESSING") {
+                    badge.classList.add("processing");
+                }
+
+                if (doc.status === "FAILED") {
+                    badge.classList.add("failed");
+                }
+
+                item.append(name, document.createElement("br"), badge);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.disabled = doc.status === "PROCESSING";
+
+                deleteButton.addEventListener("click", async () => {
+
+                    if (!confirm(`Delete ${doc.fileName}?`)) {
+                        return;
+                    }
+
+                    deleteButton.disabled = true;
+
+                    try {
+                        await apiRequest(`/api/documents/${doc.documentId}`, {
+                            method: "DELETE"
+                        });
+
+                        if (documentSelect.value === String(doc.documentId)) {
+                            documentSelect.value = "";
+                        }
+
+                        await loadDocuments();
+
+                    } catch (error) {
+                        alert(error.message);
+                        deleteButton.disabled = false;
+                    }
+                });
+
+                item.appendChild(deleteButton);
+                documentList.appendChild(item);
+            }
+
+            if ([...documentSelect.options].some(
+                option => option.value === selectedId
+            )) {
+                documentSelect.value = selectedId;
+            }
+
+        } catch (error) {
+            documentList.textContent = error.message;
+        }
+    }
+
+    document.getElementById("uploadForm")
+        .addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const file = document.getElementById("pdfFile").files[0];
+            const button = document.getElementById("uploadButton");
+
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            button.disabled = true;
+            uploadNotice.textContent = "Uploading...";
+
+            try {
+                const result = await apiRequest("/api/documents/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                uploadNotice.textContent =
+                    `Document ${result.documentId} uploaded. Processing...`;
+
+                event.target.reset();
+                await loadDocuments();
+
+            } catch (error) {
+                uploadNotice.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    function addMessage(text, role) {
+        const message = document.createElement("div");
+        message.className = `message ${role}`;
+        message.textContent = text;
+
+        chat.appendChild(message);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    document.getElementById("questionForm")
+        .addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const documentId = Number(documentSelect.value);
+            const input = document.getElementById("question");
+            const question = input.value.trim();
+            const button = document.getElementById("askButton");
+
+            if (!documentId || !question) {
+                addMessage("Select a READY document and enter a question.", "assistant");
+                return;
+            }
+
+            addMessage(question, "user");
+            input.value = "";
+            button.disabled = true;
+
+            try {
+                const result = await apiRequest("/api/chat/ask", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({documentId, question})
+                });
+
+                addMessage(result.answer, "assistant");
+
+                const sources = document.createElement("div");
+                sources.className = "sources";
+
+                sources.textContent = (result.sources || [])
+                    .map(source =>
+                        `${source.fileName} — Page ${source.pageNumber}`
+                    )
+                    .join("\n");
+
+                sources.style.whiteSpace = "pre-wrap";
+                chat.appendChild(sources);
+                chat.scrollTop = chat.scrollHeight;
+
+            } catch (error) {
+                addMessage(error.message, "assistant");
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+    loadDocuments();
+
+    setInterval(() => {
+        if (!document.hidden) {
+            loadDocuments();
+        }
+    }, 5000);
+</script>
+
+</body>
+</html>

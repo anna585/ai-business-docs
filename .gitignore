@@ -1,0 +1,22 @@
+# IntelliJ
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Uploaded documents
+uploads/
+
+# Secrets
+.env
+.env.*
+application-local.properties
+
+# Logs
+*.log
+
+# Windows
+Thumbs.db
+
+requests.http
