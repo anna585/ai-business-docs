@@ -5,6 +5,10 @@ Upload PDF documents and ask questions in natural language.
 The application retrieves relevant passages and generates answers
 with references to PDF pages.
 
+## Application Preview
+
+![screenshot.png](screenshot.png)
+
 ## Features
 
 - PDF upload and document management
