@@ -1,0 +1,8 @@
+.git
+.idea
+target
+uploads
+.env
+.env.*
+*.pdf
+requests.http
