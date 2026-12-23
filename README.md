@@ -5,9 +5,16 @@ Upload PDF documents and ask questions in natural language.
 The application retrieves relevant passages and generates answers
 with references to PDF pages.
 
+## Live Demo
+
+[Open AI Business Docs](https://ai-business-docs.onrender.com)
+
+The hosted demo supports document-based Q&A in read-only mode.
+Contact me for demo access.
+
 ## Application Preview
 
-![screenshot.png](screenshot.png)
+![Application Preview](screenshot.png)
 
 ## Features
 
@@ -35,6 +42,8 @@ with references to PDF pages.
 - OpenAI API
 - Docker Compose
 - Maven
+- Spring Security
+- Render
 
 ## Architecture
 
@@ -63,8 +72,6 @@ Spring Boot REST API
         |
       Answer + PDF Sources
 ```
-
-## Getting Started
 
 ### Prerequisites
 
@@ -113,7 +120,13 @@ run the following in a second PowerShell window
 docker exec -it ai-business-docs-db psql -U ai_user -d ai_business_docs -c "ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS embedding vector(1536);"
 ```
 
-### 5. Open the web interface
+### 5. Initialize the AI request budget
+
+```powershell
+docker exec -it ai-business-docs-db psql -U ai_user -d ai_business_docs -c "CREATE TABLE IF NOT EXISTS ai_usage_budget (id INTEGER PRIMARY KEY, used_requests INTEGER NOT NULL DEFAULT 0 CHECK (used_requests >= 0)); INSERT INTO ai_usage_budget (id, used_requests) VALUES (1, 0) ON CONFLICT (id) DO NOTHING;"
+```
+
+### 6. Open the web interface
 
 http://localhost:8080
 
@@ -144,11 +157,17 @@ with file names, PDF page numbers, chunk indexes and similarity scores.
 
 ## Project Status
 
-Local MVP. Document upload, background processing, vector search
-and RAG chat have been tested locally.
+The application is deployed on Render.
 
-Before public deployment, authentication, document access controls,
-API usage limits and durable background job processing are needed.
+The hosted demo includes:
+
+- Document-based AI chat
+- PDF source references
+- Authentication
+- Read-only document access
+- Persistent AI request limits
+
+PDF upload and document deletion are available locally.
 
 ## Author
 
