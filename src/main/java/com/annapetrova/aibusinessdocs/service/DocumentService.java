@@ -8,6 +8,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.annapetrova.aibusinessdocs.exception.DocumentNotFoundException;
 import com.annapetrova.aibusinessdocs.repository.DocumentChunkRepository;
 import org.springframework.transaction.annotation.Transactional;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,6 +25,7 @@ public class DocumentService {
     private final DocumentRepository documentRepository;
     private final Path uploadDirectory;
     private final DocumentChunkRepository documentChunkRepository;
+    private static final int MAX_PDF_PAGES = 10;
 
     public DocumentService(
             DocumentRepository documentRepository,
@@ -42,6 +45,8 @@ public class DocumentService {
         if (!"application/pdf".equalsIgnoreCase(file.getContentType())) {
             throw new IllegalArgumentException("Only PDF files are allowed.");
         }
+
+        validatePdfPages(file);
 
         Files.createDirectories(uploadDirectory);
 
@@ -110,5 +115,32 @@ public class DocumentService {
         Files.deleteIfExists(filePath);
 
         documentRepository.delete(document);
+    }
+
+    private void validatePdfPages(MultipartFile file) {
+
+        try (PDDocument pdf = Loader.loadPDF(file.getBytes())) {
+
+            if (pdf.isEncrypted()) {
+                throw new IllegalArgumentException(
+                        "Encrypted PDFs are not supported."
+                );
+            }
+
+            int pageCount = pdf.getNumberOfPages();
+
+            if (pageCount < 1 || pageCount > MAX_PDF_PAGES) {
+                throw new IllegalArgumentException(
+                        "PDF must contain between 1 and "
+                                + MAX_PDF_PAGES + " pages."
+                );
+            }
+
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(
+                    "Invalid or unreadable PDF file.",
+                    exception
+            );
+        }
     }
 }

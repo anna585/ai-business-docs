@@ -15,15 +15,17 @@ public class RagService {
     private final SemanticSearchService semanticSearchService;
     private final DocumentService documentService;
     private final ChatClient chatClient;
+    private final AiRequestBudget aiRequestBudget;
 
     public RagService(
             SemanticSearchService semanticSearchService,
             DocumentService documentService,
-            ChatClient.Builder chatClientBuilder) {
+            ChatClient.Builder chatClientBuilder, AiRequestBudget aiRequestBudget) {
 
         this.semanticSearchService = semanticSearchService;
         this.documentService = documentService;
         this.chatClient = chatClientBuilder.build();
+        this.aiRequestBudget = aiRequestBudget;
     }
 
     public RagResponse ask(
@@ -87,6 +89,7 @@ public class RagService {
                         )
                         .toList();
 
+        aiRequestBudget.reserveRequest();
         // 5. Generate grounded answer
         String answer =
                 chatClient

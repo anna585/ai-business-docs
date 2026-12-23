@@ -3,10 +3,12 @@ package com.annapetrova.aibusinessdocs.controller;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.web.bind.annotation.*;
 import com.annapetrova.aibusinessdocs.service.EmbeddingService;
+import org.springframework.context.annotation.Profile;
 
 import java.util.Map;
 
 @RestController
+@Profile("local-test")
 @RequestMapping("/api/test")
 public class EmbeddingTestController {
 

@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.annapetrova.aibusinessdocs.service.AsyncDocumentProcessingService;
+import com.annapetrova.aibusinessdocs.service.RateLimitService;
+import java.security.Principal;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -28,10 +30,11 @@ public class DocumentController {
     private final DocumentChunkService documentChunkService;
     private final DocumentProcessingService documentProcessingService;
     private final AsyncDocumentProcessingService asyncDocumentProcessingService;
+    private final RateLimitService rateLimitService;
 
     public DocumentController(
             DocumentService documentService,
-            PdfTextExtractorService pdfTextExtractorService, TextChunkingService textChunkingService, DocumentChunkService documentChunkService, DocumentProcessingService documentProcessingService, AsyncDocumentProcessingService asyncDocumentProcessingService) {
+            PdfTextExtractorService pdfTextExtractorService, TextChunkingService textChunkingService, DocumentChunkService documentChunkService, DocumentProcessingService documentProcessingService, AsyncDocumentProcessingService asyncDocumentProcessingService, RateLimitService rateLimitService) {
 
         this.documentService = documentService;
         this.pdfTextExtractorService = pdfTextExtractorService;
@@ -39,12 +42,15 @@ public class DocumentController {
         this.documentChunkService = documentChunkService;
         this.documentProcessingService = documentProcessingService;
         this.asyncDocumentProcessingService = asyncDocumentProcessingService;
+        this.rateLimitService = rateLimitService;
     }
 
     @PostMapping("/upload")
     public ResponseEntity<Map<String, Object>> uploadDocument(
-            @RequestParam("file") MultipartFile file)
-            throws IOException {
+            @RequestParam("file") MultipartFile file,
+            Principal principal) throws IOException {
+
+        rateLimitService.checkUploadLimit(principal.getName());
 
         Document document =
                 documentService.uploadDocument(file);

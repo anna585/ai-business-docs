@@ -13,13 +13,15 @@ public class SemanticSearchService {
 
     private final EmbeddingModel embeddingModel;
     private final JdbcTemplate jdbcTemplate;
+    private final AiRequestBudget aiRequestBudget;
 
     public SemanticSearchService(
             EmbeddingModel embeddingModel,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate, AiRequestBudget aiRequestBudget) {
 
         this.embeddingModel = embeddingModel;
         this.jdbcTemplate = jdbcTemplate;
+        this.aiRequestBudget = aiRequestBudget;
     }
 
     public List<Map<String, Object>> search(
@@ -32,6 +34,7 @@ public class SemanticSearchService {
             );
         }
 
+        aiRequestBudget.reserveRequest();
         // 1. Create an embedding for the user's question
         float[] questionEmbedding =
                 embeddingModel.embed(question);

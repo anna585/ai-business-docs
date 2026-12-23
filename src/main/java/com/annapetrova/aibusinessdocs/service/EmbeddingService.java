@@ -15,15 +15,17 @@ public class EmbeddingService {
     private final EmbeddingModel embeddingModel;
     private final DocumentChunkRepository documentChunkRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final AiRequestBudget aiRequestBudget;
 
     public EmbeddingService(
             EmbeddingModel embeddingModel,
             DocumentChunkRepository documentChunkRepository,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate, AiRequestBudget aiRequestBudget) {
 
         this.embeddingModel = embeddingModel;
         this.documentChunkRepository = documentChunkRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.aiRequestBudget = aiRequestBudget;
     }
 
     public int embedSingleChunk(
@@ -40,6 +42,8 @@ public class EmbeddingService {
                                 "Chunk not found."
                         )
                 );
+
+        aiRequestBudget.reserveRequest();
 
         float[] embedding =
                 embeddingModel.embed(chunk.getContent());
@@ -70,6 +74,7 @@ public class EmbeddingService {
 
         for (DocumentChunk chunk : chunks) {
 
+            aiRequestBudget.reserveRequest();
             float[] embedding =
                     embeddingModel.embed(chunk.getContent());
 
